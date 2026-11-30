@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>きょうのやること</title>
+<meta name="theme-color" content="#ffc12e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="やること">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく元気、ひらがな多め。子どもが一人で押せる大きさ
+   IDEA: 朝と夕方の「おしごとカード」と、たまっていくポイントのコイン
+   PICTURE: ホームは太陽と月の大きな2ボタン、タスク画面は「つぎはこれ！」の大きなカード
+   COLOUR and TYPE: 朝=ひまわり黄、夕方=夜の藍、アクセントは夕焼けオレンジ / M PLUS Rounded 1c
+   LAYOUT: 1カラム・スマホ優先、最大560px、保護者ページは同じ枠でタブ切替 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#131a2c);--ink:light-dark(#1d2340,#f4f1e8);--sub:light-dark(#5d6280,#aeb3cc);--card:light-dark(#fff,#1d2540);--line:light-dark(#ebe3cf,#2e3858);--am:#ffc12e;--amd:light-dark(#fff0c2,#3b3216);--pm:#5a4fd0;--pmd:light-dark(#e7e4ff,#28235a);--go:#ff6a3d;--bad:#d93a54}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0 18px}
+.date{margin:0;color:var(--sub);font-weight:700}
+.top h1{font-size:clamp(28px,7vw,40px);font-weight:800}
+.pt{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px 6px 8px;font-weight:800;font-size:22px;white-space:nowrap}
+.pt small{font-size:13px;color:var(--sub);font-weight:700}
+.coin{width:30px;height:30px;flex:none}
+.big{display:grid;gap:16px}
+.slotbtn{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px;padding:18px;text-align:start;border-radius:28px;min-height:150px;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .12s}
+.slotbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.slotbtn svg{width:110px;height:110px}
+.slotbtn b{display:block;font-size:clamp(26px,7vw,34px);font-weight:800;line-height:1.1}
+.slotbtn small{display:block;margin-top:6px;font-size:16px;font-weight:700;opacity:.85}
+.am{background:var(--am);color:#3a2a00}.pm{background:var(--pm);color:#fff}
+.note{margin:18px 4px 0;color:var(--sub);font-size:14px}
+.foot{margin-top:36px;text-align:center}
+.plink{color:var(--sub);font-size:14px;text-decoration:underline;padding:0 12px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bar h1{flex:1;font-size:24px;font-weight:800}
+.back{background:var(--card);border:2px solid var(--line);padding:0 14px;font-weight:700}
+.prog{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 6px}
+.prog i{display:block;height:100%;background:var(--go);border-radius:99px;transition:width .3s}
+.progt{margin:0 0 14px;font-weight:700;color:var(--sub);font-size:14px}
+.next{background:var(--card);border:3px solid var(--slot);border-radius:28px;padding:20px;box-shadow:0 8px 0 var(--slotd)}
+.next .lab{margin:0 0 4px;font-weight:800;color:var(--sub)}
+.next h2{font-size:clamp(30px,8vw,42px);font-weight:800}
+.tag{display:inline-block;margin-top:8px;background:var(--slotd);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.tag.hot{background:var(--go);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:16px}
+.ck{display:flex;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--line);background:var(--bg);font-weight:700;text-align:start}
+.ck span{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid var(--sub);display:grid;place-items:center;font-size:16px}
+.ck.on{border-color:var(--slot)}.ck.on span{background:var(--slot);border-color:var(--slot);color:var(--slotink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.done{flex:1 1 200px;background:var(--go);color:#fff;font-size:24px;font-weight:800;min-height:64px;border-radius:20px;box-shadow:0 5px 0 #c4441d}
+.done:disabled{opacity:.4;box-shadow:none}
+.forgot{flex:0 1 auto;border:2px solid var(--bad);color:var(--bad);font-weight:800;padding:0 16px}
+.clear{text-align:center;background:var(--card);border:3px solid var(--slot);border-radius:28px;padding:24px 16px;animation:pop .5s}
+.clear svg{width:120px;height:120px}
+.clear h2{font-size:34px;font-weight:800;margin-top:6px}
+.clear p{margin:6px 0 0;color:var(--sub);font-weight:700}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.clear{animation:none}.slotbtn{transition:none}}
+.list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:2px solid var(--line);text-align:start}
+.row.cur{border-color:var(--slot)}
+.mk{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:16px}
+.row.ok .mk{background:var(--slot);border-color:var(--slot);color:var(--slotink)}
+.row.ng .mk{background:var(--bad);border-color:var(--bad);color:#fff}
+.row.ok .nm,.row.ng .nm{text-decoration:line-through;opacity:.6}
+.nm{flex:1;font-weight:700;font-size:18px}.tg{font-size:12px;color:var(--sub);text-align:end}
+.s-morning{--slot:var(--am);--slotd:var(--amd);--slotink:#3a2a00}.s-evening{--slot:var(--pm);--slotd:var(--pmd);--slotink:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:22px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
+.mbox h2{font-size:22px;font-weight:800;margin-bottom:12px}
+.mbox p{margin:0 0 12px}
+label{display:block;margin:10px 0;font-weight:700;font-size:14px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);min-height:44px}
+label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:22px;min-height:22px;margin:0}
+.mact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.pri{background:var(--go);color:#fff;font-weight:800;padding:0 20px}
+.ghost{border:2px solid var(--line);padding:0 16px;font-weight:700}
+.danger{border:2px solid var(--bad);color:var(--bad);padding:0 14px;font-weight:700}
+.err{color:var(--bad);font-weight:700;min-height:1.5em;margin:4px 0 0}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.dchk{margin:0}.dchk input{position:absolute;opacity:0;width:1px;height:1px}
+.dchk span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);font-weight:800}
+.dchk input:checked+span{background:var(--pm);border-color:var(--pm);color:#fff}
+.dchk input:focus-visible+span{outline:3px solid var(--go)}
+.fl{margin:10px 0 6px;font-weight:700;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+.tabs button{flex:1;border:2px solid var(--line);font-weight:800;padding:0 10px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.panel h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.bal{font-size:44px;font-weight:800;line-height:1}
+.adj{display:grid;grid-template-columns:90px 1fr;gap:8px}.adj input{margin:0}
+.adjb{display:flex;gap:8px;margin-top:8px}.adjb button{flex:1;font-weight:800}
+.plus{background:var(--pm);color:#fff}.minus{border:2px solid var(--bad);color:var(--bad)}
+.hist{list-style:none;padding:0;margin:0;font-size:14px}
+.hist li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hist .r{flex:1}.hist .d{font-weight:800;white-space:nowrap;text-align:end}.hist .t{color:var(--sub);white-space:nowrap}
+.hist li.old{opacity:.45}
+.trow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.trow .i{flex:1}.trow .i b{display:block}.trow .i small{color:var(--sub)}
+.sq{width:44px;padding:0;border:2px solid var(--line);font-weight:800}
+.add{width:100%;border:2px dashed var(--sub);font-weight:800;margin-top:8px}
+.ptw{display:flex;align-items:center;gap:6px}
+.q{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:20px;flex:none}
+.greet{font-size:clamp(34px,9vw,48px)!important}
+.home .slotbtn{width:100%;margin-top:18px}
+.stars{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 12px 12px;margin:14px 0}
+.stars h3{font-size:16px;font-weight:800}
+.srow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:34px;align-items:start}
+.st{position:relative;text-align:center;font-size:13px;line-height:1.25;font-weight:700}
+.st .sv{width:40px;height:40px;display:block;margin:0 auto 4px}
+.st.got .sv{fill:var(--am);stroke:#c98a00;stroke-width:2}
+.st.open .sv{fill:none;stroke:var(--sub);stroke-width:2.5;stroke-linejoin:round}
+.st.miss .sv{fill:var(--line);stroke:none}.st.miss span{opacity:.5}
+.st em{position:absolute;bottom:100%;right:0;margin-bottom:6px;white-space:nowrap;font-style:normal;background:var(--go);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}
+.cd{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--slotd);font-weight:700}
+.cd b{margin-left:8px;color:var(--go)}
+.help{white-space:pre-wrap;font-size:18px;font-weight:700}
+.rlist{margin:8px 0 0;padding-left:1.2em}
+.rule{padding:10px 0;border-top:1px solid var(--line)}
+.rule .inl{margin:0}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.rgrid label{margin:6px 0 0;font-size:13px}
+.radio{display:flex;gap:8px;flex-wrap:wrap}.radio label{flex:1 1 150px;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}
+.radio input{width:20px;min-height:20px;margin:0}
+.day{margin:14px 0 4px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:99px;font-weight:800;z-index:20;white-space:nowrap}
+.toast[hidden]{display:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="0 0 32 32"><circle cx="16" cy="17" r="14" fill="#d99a00"/><circle cx="16" cy="15" r="14" fill="#ffc12e"/><circle cx="16" cy="15" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M16 8.5l2 4.2 4.6.6-3.4 3.1.9 4.5-4.1-2.3-4.1 2.3.9-4.5-3.4-3.1 4.6-.6z" fill="#fff"/></symbol></svg>
+<div id="app"></div>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+const KEY='kidtask.v1', DAYK=['日','月','火','水','木','金','土'], DAYH=['にち','げつ','か','すい','もく','きん','ど'];
+const ALL=[0,1,2,3,4,5,6], WD=[1,2,3,4,5];
+const CATN={morning:'朝にぜったい',anytime:'1日のうちに（朝→できなければ夕方へ）',evening:'夕方',deadline:'きげんつき（例：日曜の朝まで）'};
+const SLOTN={morning:'朝',evening:'夕方'};
+const RULES=[
+ {id:'mLogin',lab:'朝ログイン',kid:'朝ひらく',slot:'morning',tw:1,te:1},
+ {id:'mDone',lab:'朝ぜったい 全部おわり',kid:'朝ぜったい',slot:'morning',tw:1,te:1},
+ {id:'eLogin',lab:'夕方ログイン',kid:'夕方ひらく',slot:'evening'},
+ {id:'eTasks',lab:'夕方タスク 全部おわり（平日のみ）',kid:'夕方タスク',slot:'evening',tw:1,wdOnly:1},
+ {id:'eAll',lab:'夕方の一覧 全部おわり・もちこし込み（平日のみ）',kid:'夕方ぜんぶ',slot:'evening',tw:1,wdOnly:1},
+ {id:'comp',lab:'朝夕コンプ（平日のみ）',kid:'コンプ',slot:'evening',wdOnly:1},
+ {id:'weekend',lab:'週末のやること 全部おわり（土日のみ・日曜がしめきり）',kid:'週末ぜんぶ',slot:'evening',te:1,weOnly:1}];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const atTime=(d,s)=>{const[h,m]=String(s).split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h||0,m||0).getTime()};
+const hm=t=>{const d=new Date(t);return d.getHours()+':'+pad(d.getMinutes())};
+const isWE=d=>d.getDay()===0||d.getDay()===6;
+const coin='<svg class="coin" aria-hidden="true"><use href="#coin"/></svg>';
+const STAR='M20 3l5 10.5 11.5 1.5-8.4 8 2.1 11.4L20 28.8 9.8 34.4l2.1-11.4-8.4-8L15 13.5z';
+function T(name,cat,o={}){return Object.assign({id:uid(),name,cat,days:cat==='deadline'?[]:ALL.slice(),items:[],pts:1,forget:false,forgetPts:1,forgetLabel:'わすれた',fromDay:6,untilDay:0,untilSlot:'morning'},o)}
+function defRules(){return{mLogin:{on:true,wd:'06:15',we:'07:30',pts:1},mDone:{on:true,wd:'07:30',we:'08:30',pts:1},eLogin:{on:true,pts:1},eTasks:{on:true,wd:'16:00',pts:1},eAll:{on:true,wd:'20:00',pts:1},comp:{on:true,pts:1},weekend:{on:true,we:'20:00',pts:1}}}
+function defaults(){return{v:2,settings:{name:'',pw:'',bonus:1,expire:7,mode:'complete',sw:'12:00',explain:'',rules:defRules()},prog:{},logins:{},pts:[],log:[],tasks:[
+T('ごはん','morning'),T('きがえ','morning'),T('はみがき','morning'),
+T('スマイルゼミ','anytime'),T('算数ラボ','anytime'),
+T('ランドセル・上着のかたづけ','evening',{days:WD.slice()}),T('配られたプリントを出す','evening',{days:WD.slice()}),
+T('学校の宿題','evening',{days:WD.slice()}),T('えんぴつけずる','evening',{days:WD.slice(),forget:true}),
+T('サッカーの準備','evening',{days:[1],items:['シューズ','あせふきタオル','すねあて','ゴーグル','きがえ','パスモ']}),
+T('サッカーの準備','evening',{days:[2],items:['水筒','スマホ']}),
+T('サッカーのかたづけ','evening',{days:[2],items:['シューズ','あせふきタオル','ユニフォーム','水筒','スマホ']}),
+T('学校から持ち帰ったものかたづけ','evening',{days:[5],items:['うわばき','はくい','たいいくぎ','給食セット']}),
+T('うわばき洗い','deadline',{fromDay:6,untilDay:0,untilSlot:'morning'}),
+T('学校の準備','deadline',{fromDay:6,untilDay:0,untilSlot:'evening',items:['うわばき','はくい','たいいくぎ','給食セット']})]}}
+let S,canSave=true,view={name:'home'};
+function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){canSave=false}
+ const d=defaults();
+ if(r&&r.tasks){const st=Object.assign(d.settings,r.settings||{});const dr=defRules();st.rules=st.rules||{};for(const k in dr)st.rules[k]=Object.assign(dr[k],st.rules[k]||{});S=Object.assign(d,r,{settings:st});S.log=S.log||[];S.v=2;S.tasks.forEach(t=>{if(!t.forgetLabel)t.forgetLabel='わすれた'})}else S=d;
+ const cut=Date.now()-60*864e5;S.pts=S.pts.filter(p=>p.t>cut);S.log=S.log.filter(p=>p.t>cut);
+ const lk=dkey(addDays(new Date(),-14));for(const k in S.logins)if(k<lk)delete S.logins[k];for(const k in S.prog)if(k.slice(0,10)<lk)delete S.prog[k]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kt:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+s}}
+
+/* ---- ポイント ---- */
+const addPts=(d,r,k)=>S.pts.push({t:Date.now(),d,r,k:k||''});
+const live=()=>{const lim=Date.now()-S.settings.expire*864e5;return S.pts.filter(p=>p.t>lim)};
+const balance=()=>Math.max(0,live().reduce((a,p)=>a+p.d,0));
+function soon(){const lim=Date.now()-S.settings.expire*864e5+864e5;return live().filter(p=>p.t<=lim&&p.d>0).reduce((a,p)=>a+p.d,0)}
+const logAct=(name,slot,act,label)=>S.log.push({t:Date.now(),name,slot,act,label});
+
+/* ---- 時間帯とタスク ---- */
+function slotNow(){const n=new Date();return n.getTime()<atTime(n,S.settings.sw||'12:00')?'morning':'evening'}
+function dlInfo(t,d,slot){const off=(d.getDay()-t.fromDay+7)%7,L=(t.untilDay-t.fromDay+7)%7;
+ if(off<L||(off===L&&(t.untilSlot==='evening'||slot==='morning')))return{key:dkey(addDays(d,L-off))+'|'+t.id,left:L-off};return null}
+function entriesFor(d,slot){const w=d.getDay(),td=dkey(d),out=[];
+ const reg=(t,tag)=>({t,key:td+'|'+t.id,tag});
+ S.tasks.filter(t=>t.cat===slot&&t.days.includes(w)).forEach(t=>out.push(reg(t,slot==='morning'?'朝ぜったい':'')));
+ S.tasks.filter(t=>t.cat==='deadline').forEach(t=>{const i=dlInfo(t,d,slot);if(i)out.push({t,key:i.key,hot:i.left===0,tag:(i.left===0?'きょうの':DAYK[t.untilDay]+'よう日の')+SLOTN[t.untilSlot]+'まで'})});
+ S.tasks.filter(t=>t.cat==='anytime'&&t.days.includes(w)).forEach(t=>{const e=reg(t,slot==='morning'?'1日のうちに':'朝からのもちこし');const p=S.prog[e.key];
+  if(slot==='morning'||!p||(!p.done&&!p.forgot)||p.slot==='evening')out.push(e)});
+ return out}
+const entries=slot=>entriesFor(new Date(),slot);
+const st=e=>{const p=S.prog[e.key]||{};return p.forgot?'ng':p.done?'ok':'todo'};
+const left=slot=>entries(slot).filter(e=>st(e)==='todo').length;
+const mustSet=d=>entriesFor(d,'morning').filter(e=>e.t.cat==='morning');
+const doneBy=(set,dl)=>set.length>0&&set.every(e=>{const p=S.prog[e.key];return p&&p.done&&(!dl||(p.at&&p.at<=dl))});
+
+/* ---- 完了ポイントのルール判定 ---- */
+function evalRule(def,D){const r=S.settings.rules[def.id],we=isWE(D);if(!r||!r.on)return null;if(def.wdOnly&&we||def.weOnly&&!we)return null;
+ const dk=dkey(D);let key=dk+'|bonus|'+def.id,ok=false,dl=null,miss=false;
+ if(def.id==='weekend'){const sun=D.getDay()===0?D:addDays(D,1),sat=addDays(sun,-1);key=dkey(sun)+'|bonus|weekend';if(r.we)dl=atTime(sun,r.we);
+  const m=new Map();[sat,sun].forEach(x=>['morning','evening'].forEach(s=>entriesFor(x,s).forEach(e=>{if(e.t.cat!=='morning')m.set(e.key,e)})));
+  ok=doneBy([...m.values()],dl)}
+ else{const ts=we?r.we:r.wd;if(((def.tw&&!we)||(def.te&&we))&&ts)dl=atTime(D,ts);
+  if(def.id==='mLogin'||def.id==='eLogin'){const lt=S.logins[dk+'|login|'+def.slot];ok=!!lt&&(!dl||lt<=dl)}
+  else if(def.id==='mDone'){ok=doneBy(mustSet(D),dl);if(!ok&&slotNow()==='evening')miss=true}
+  else if(def.id==='eTasks')ok=doneBy(entriesFor(D,'evening').filter(e=>e.t.cat==='evening'),dl);
+  else if(def.id==='eAll')ok=doneBy(entriesFor(D,'evening'),dl);
+  else if(def.id==='comp'){ok=doneBy(mustSet(D),null)&&doneBy(entriesFor(D,'evening'),null);if(!ok&&slotNow()==='evening'&&!doneBy(mustSet(D),null))miss=true}}
+ return{def,r,key,dl,st:ok?'got':(miss||(dl&&Date.now()>dl))?'miss':'open'}}
+const todayRules=()=>{const D=new Date();return RULES.map(d=>evalRule(d,D)).filter(Boolean)};
+function syncBonus(){if(S.settings.mode!=='complete')return[];const got=[];
+ todayRules().forEach(x=>{const has=S.pts.some(p=>p.k===x.key);
+  if(x.st==='got'&&!has){if(x.r.pts){addPts(x.r.pts,x.def.lab.replace(/（.*）/,''),x.key);got.push(x)}}
+  else if(x.st!=='got'&&has)S.pts=S.pts.filter(p=>p.k!==x.key)});
+ return got}
+const gotMsg=g=>g.map(x=>`${x.def.kid} +${x.r.pts}`).join(' / ');
+
+/* ---- 表示 ---- */
+const app=document.getElementById('app'),modal=document.getElementById('modal'),toastEl=document.getElementById('toast');
+let tt;function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastEl.hidden=true,2200)}
+function openModal(h,bind){modal.innerHTML='<div class="mbox">'+h+'</div>';modal.hidden=false;bind&&bind(modal);const f=modal.querySelector('input,select,button');f&&f.focus()}
+function closeModal(){modal.hidden=true;modal.innerHTML=''}
+const ptBadge=()=>`<div class="ptw"><span class="pt">${coin}${balance()}<small>pt</small></span><button class="q" data-help aria-label="ポイントのせつめい">?</button></div>`;
+const sun=`<svg viewBox="0 0 110 110" aria-hidden="true"><g stroke="#fff6d6" stroke-width="7" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="55" y1="10" x2="55" y2="22" transform="rotate(${a} 55 55)"/>`).join('')}</g><circle cx="55" cy="58" r="28" fill="#e08a00"/><circle cx="55" cy="55" r="28" fill="#fff"/><circle cx="46" cy="52" r="3.5" fill="#3a2a00"/><circle cx="64" cy="52" r="3.5" fill="#3a2a00"/><path d="M45 63q10 9 20 0" stroke="#3a2a00" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const moon=`<svg viewBox="0 0 110 110" aria-hidden="true"><path d="M70 22a34 34 0 1 0 18 52A28 28 0 0 1 70 22z" fill="#2c2380" transform="translate(0 4)"/><path d="M70 22a34 34 0 1 0 18 52A28 28 0 0 1 70 22z" fill="#ffe27a"/><circle cx="84" cy="30" r="4" fill="#fff"/><circle cx="96" cy="52" r="2.5" fill="#fff"/><circle cx="78" cy="88" r="3" fill="#fff"/></svg>`;
+const star=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 14l13 28 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="#c98a00" transform="translate(0 5)"/><path d="M60 14l13 28 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="#ffc12e"/></svg>`;
+const dlTxt=t=>{const d=new Date(t);return(dkey(d)===dkey(new Date())?'':DAYK[d.getDay()]+'曜')+hm(t)};
+function starsHTML(){if(S.settings.mode!=='complete')return'';const rs=todayRules();if(!rs.length)return'';
+ const n=rs.length;
+ return`<section class="stars"><h3>今日のポイント</h3><div class="srow">${rs.map((x,i)=>{const bonus=i===n-1&&(x.def.id==='comp'||x.def.id==='weekend');
+  return`<div class="st ${x.st}">${bonus?`<em>${x.def.id==='weekend'?`日曜${esc(x.r.we)}までに全部で`:'全部クリアで'}ボーナス＋${x.r.pts}</em>`:''}<svg class="sv" viewBox="0 0 40 40" aria-hidden="true"><path d="${STAR}"/></svg><span>${x.def.kid}${x.r.pts>1?' +'+x.r.pts:''}${x.dl&&x.def.id!=='weekend'?'<br>'+hm(x.dl)+'まで':''}</span></div>`}).join('')}</div></section>`}
+function countdown(slot){if(S.settings.mode!=='complete')return'';const x=todayRules().find(x=>x.def.slot===slot&&x.st==='open'&&x.dl&&!/Login/.test(x.def.id));if(!x)return'';
+ const m=Math.ceil((x.dl-Date.now())/60000);
+ return`<p class="cd">${dlTxt(x.dl)}までに「${x.def.kid}」で +${x.r.pts}${m<=90?`<b>あと ${m>=60?Math.floor(m/60)+'時間'+(m%60?(m%60)+'分':''):m+'分'}！</b>`:''}</p>`}
+
+function render(){if(view.name==='slot')return renderSlot();if(view.name==='parent')return renderParent();renderHome()}
+function renderHome(){const n=new Date(),slot=slotNow(),c=left(slot),s=soon();
+ const greet=slot==='morning'?'おはよう！':isWE(n)?'おつかれ！':'おかえり！';
+ app.innerHTML=`<div class="home"><header class="top"><div><p class="date">${n.getMonth()+1}月${n.getDate()}日 ${DAYH[n.getDay()]}ようび</p><h1 class="greet">${S.settings.name?esc(S.settings.name)+'、<br>':''}${greet}</h1></div>${ptBadge()}</header>
+ ${starsHTML()}
+ <button class="slotbtn ${slot==='morning'?'am':'pm'}" data-go="${slot}">${slot==='morning'?sun:moon}<span><b>${SLOTN[slot]}のやること</b><small>${entries(slot).length?(c?`あと ${c} こ`:'ぜんぶおわった！'):'きょうはなにもないよ'}</small></span></button>
+ ${s?`<p class="note">あしたまでに ${s} ポイントがきえちゃうよ（ポイントは${S.settings.expire}日でなくなります）</p>`:`<p class="note">ポイントは${S.settings.expire}日でなくなるよ。</p>`}
+ ${canSave?'':'<p class="note">この画面では記録が保存されないかもしれません。</p>'}
+ <div class="foot"><button class="plink" data-parent>おうちの人のページ</button></div></div>`}
+function renderSlot(){const slot=view.slot,es=entries(slot),todo=es.filter(e=>st(e)==='todo'),fin=es.length-todo.length;
+ let cur=todo.find(e=>e.key===view.focus)||todo[0];view.focus=cur&&cur.key;
+ const p=cur?(S.prog[cur.key]||{}):{},items=cur?cur.t.items:[],allChecked=items.every((_,i)=>p.items&&p.items[i]);
+ const tp=S.settings.mode==='task'&&cur&&cur.t.pts?' +'+cur.t.pts:'';
+ app.innerHTML=`<div class="s-${slot}"><header class="bar"><button class="back" data-home>← もどる</button><h1>${SLOTN[slot]}のやること</h1>${ptBadge()}</header>
+ <div class="prog"><i style="width:${es.length?fin/es.length*100:100}%"></i></div><p class="progt">${fin} / ${es.length} おわり</p>
+ ${countdown(slot)}
+ ${cur?`<section class="next"><p class="lab">つぎはこれ！</p><h2>${esc(cur.t.name)}</h2>${cur.tag?`<span class="tag${cur.hot?' hot':''}">${esc(cur.tag)}</span>`:''}
+  ${items.length?`<div class="checks">${items.map((it,i)=>`<button class="ck${p.items&&p.items[i]?' on':''}" data-item="${i}" aria-pressed="${!!(p.items&&p.items[i])}"><span>${p.items&&p.items[i]?'✓':''}</span>${esc(it)}</button>`).join('')}</div>`:''}
+  <div class="acts"><button class="done" data-done ${allChecked?'':'disabled'}>${items.length&&!allChecked?'ぜんぶチェックしてね':'おわった！'+tp}</button>${cur.t.forget?`<button class="forgot" data-forgot>${esc(cur.t.forgetLabel)} −${cur.t.forgetPts}</button>`:''}</div></section>`
+ :`<section class="clear">${star}<h2>${es.length?'ぜんぶおわった！':'きょうはなにもないよ'}</h2><p>${es.length?'すごい！ よくがんばったね':'ゆっくりしてね'}</p></section>`}
+ <ol class="list">${es.map(e=>{const s=st(e);return`<li><button class="row ${s}${cur&&e.key===cur.key?' cur':''}" data-row="${esc(e.key)}"><span class="mk">${s==='ok'?'✓':s==='ng'?'×':''}</span><span class="nm">${esc(e.t.name)}</span><span class="tg">${esc(e.tag||'')}</span></button></li>`}).join('')}</ol>
+ ${starsHTML()}</div>`}
+function showHelp(){const ex=S.settings.explain.trim();let rules='';
+ if(S.settings.mode==='complete'){const rs=todayRules();rules=rs.length?`<p style="margin-top:14px"><b>きょうのポイントのとりかた</b></p><ul class="rlist">${rs.map(x=>`<li>${esc(x.def.lab.replace(/（.*）/,''))}${x.dl?`（${dlTxt(x.dl)}まで）`:''} … +${x.r.pts}</li>`).join('')}</ul>`:''}
+ else rules=`<p style="margin-top:14px">やることを1つおわるごとにポイントがもらえるよ。朝と夕方にひらくと +${S.settings.bonus}！</p>`;
+ openModal(`<h2>ポイントのこと</h2>${ex?`<p class="help">${esc(ex)}</p>`:'<p>ポイントのつかいかたは、おうちの人にきいてみてね。</p>'}${rules}<p class="note" style="margin:10px 0 0">ポイントは${S.settings.expire}日でなくなるよ。</p><div class="mact"><button class="pri" data-close>とじる</button></div>`)}
+
+/* ---- 子どもの操作 ---- */
+function openSlot(slot){const k=dkey(new Date())+'|login|'+slot;view={name:'slot',slot};
+ if(!S.logins[k]){S.logins[k]=Date.now();
+  if(S.settings.mode==='task'){if(S.settings.bonus){addPts(S.settings.bonus,SLOTN[slot]+'のログインボーナス',k);toast(`ログインボーナス +${S.settings.bonus}！`)}}
+  else{const g=syncBonus();if(g.length)toast(gotMsg(g)+'！')}
+  save()}
+ render();scrollTo(0,0)}
+const findE=k=>entries(view.slot).find(e=>e.key===k);
+function complete(){const e=findE(view.focus);if(!e)return;const p=S.prog[e.key]=S.prog[e.key]||{};p.done=true;p.at=Date.now();p.slot=view.slot;
+ if(S.settings.mode==='task'&&e.t.pts)addPts(e.t.pts,e.t.name+' おわった',e.key);
+ logAct(e.t.name,view.slot,'done');const g=syncBonus();save();view.focus=null;
+ toast(g.length?gotMsg(g)+'！':left(view.slot)?'やったね！'+(S.settings.mode==='task'&&e.t.pts?' +'+e.t.pts:''):'ぜんぶおわった！');render()}
+function forgot(){const e=findE(view.focus);if(!e)return;
+ const lb=e.t.forgetLabel||'わすれた';openModal(`<h2>${esc(e.t.name)}：${esc(lb)}？</h2><p>${e.t.forgetPts} ポイントへっちゃうよ。</p><div class="mact"><button class="ghost" data-close>やっぱりやる</button><button class="danger" id="yes">${esc(lb)}</button></div>`,m=>{
+  m.querySelector('#yes').onclick=()=>{const p=S.prog[e.key]=S.prog[e.key]||{};p.forgot=true;p.at=Date.now();p.slot=view.slot;if(e.t.forgetPts)addPts(-e.t.forgetPts,e.t.name+' '+lb,e.key+'#f');logAct(e.t.name,view.slot,'forgot',lb);syncBonus();save();closeModal();view.focus=null;render()}})}
+function rowTap(k){const e=findE(k);if(!e)return;const s=st(e);
+ if(s==='todo'){view.focus=k;render();scrollTo({top:0,behavior:'smooth'});return}
+ if(s==='ng'){openModal(`<h2>「${esc(e.t.name)}」</h2><p>「${esc(e.t.forgetLabel||'わすれた')}」をもどすときは、おうちの人にたのんでね。</p><div class="mact"><button class="pri" data-close>わかった</button></div>`);return}
+ openModal(`<h2>「${esc(e.t.name)}」を まだにもどす？</h2><p>まちがえておしたときだけ もどしてね。ポイントももどるよ。</p><div class="mact"><button class="ghost" data-close>そのまま</button><button class="danger" id="yes">まだにもどす</button></div>`,m=>{
+  m.querySelector('#yes').onclick=()=>{const p=S.prog[e.key];delete p.done;delete p.at;delete p.slot;S.pts=S.pts.filter(x=>x.k!==e.key);logAct(e.t.name,view.slot,'undo');syncBonus();save();closeModal();view.focus=e.key;render()}})}
+
+/* ---- 保護者ページ ---- */
+function parentLogin(){const set=!S.settings.pw;
+ openModal(set?`<h2>保護者パスワードを決める</h2><p>このページを開くためのパスワードです。お子さんに見られないように入力してください。</p><label>パスワード<input id="p1" type="password" autocomplete="new-password"></label><label>もう一度<input id="p2" type="password" autocomplete="new-password"></label><p class="err" id="er"></p><div class="mact"><button class="ghost" data-close>やめる</button><button class="pri" id="ok">決める</button></div>`
+ :`<h2>おうちの人のページ</h2><label>パスワード<input id="p1" type="password" autocomplete="current-password"></label><p class="err" id="er"></p><div class="mact"><button class="ghost" data-close>やめる</button><button class="pri" id="ok">ひらく</button></div>`,m=>{
+  const go=async()=>{const a=m.querySelector('#p1').value,er=m.querySelector('#er');
+   if(set){if(a.length<4){er.textContent='4文字以上にしてください';return}if(a!==m.querySelector('#p2').value){er.textContent='2つが一致しません';return}S.settings.pw=await hash(a);save()}
+   else if(await hash(a)!==S.settings.pw){er.textContent='パスワードがちがいます';return}
+   closeModal();view={name:'parent',tab:'pts'};render();scrollTo(0,0)};
+  m.querySelector('#ok').onclick=go;m.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')go()})})}
+const daysTxt=t=>t.cat==='deadline'?`${DAYK[t.fromDay]}曜〜${DAYK[t.untilDay]}曜の${SLOTN[t.untilSlot]}まで`:t.days.length===7?'毎日':t.days.join()==='1,2,3,4,5'?'平日':[1,2,3,4,5,6,0].filter(d=>t.days.includes(d)).map(d=>DAYK[d]).join('・');
+const fmt=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const ACTN={done:'おわった',forgot:'わすれた',undo:'まだにもどした'};
+function renderParent(){const tab=view.tab,tabs=[['pts','ポイント'],['tlog','タスク履歴'],['tasks','タスク'],['set','せってい']];let body='';
+ if(tab==='pts'){const lim=Date.now()-S.settings.expire*864e5;
+  body=`<div class="panel"><h3>いまのポイント</h3><div class="bal">${balance()} <small style="font-size:18px">pt</small></div><p class="note" style="margin:6px 0 0">${S.settings.expire}日をすぎたポイントは自動で消えます。</p></div>
+  <div class="panel"><h3>ポイントをふやす・へらす</h3><div class="adj"><input id="amt" type="number" min="1" value="1" aria-label="ポイント数"><input id="why" placeholder="りゆう（例：おてつだい）" aria-label="りゆう"></div>
+  <div class="adjb"><button class="plus" data-adj="1">＋ ふやす</button><button class="minus" data-adj="-1">− へらす</button></div></div>
+  <div class="panel"><h3>ポイント履歴</h3><ul class="hist">${S.pts.slice().reverse().slice(0,100).map(p=>`<li class="${p.t>lim?'':'old'}"><span class="t">${fmt(p.t)}</span><span class="r">${esc(p.r)}${p.t>lim?'':'（期限切れ）'}</span><span class="d">${p.d>0?'+':''}${p.d}</span></li>`).join('')||'<li>まだありません</li>'}</ul></div>`}
+ else if(tab==='tlog'){const g={};S.log.slice().reverse().forEach(l=>{const d=new Date(l.t),k=`${d.getMonth()+1}/${d.getDate()}（${DAYK[d.getDay()]}）`;(g[k]=g[k]||[]).push(l)});
+  body=`<div class="panel"><h3>タスク完了履歴</h3>${Object.keys(g).map(k=>`<p class="day">${k}</p><ul class="hist">${g[k].map(l=>`<li><span class="t">${hm(l.t)}</span><span class="r">${SLOTN[l.slot]||''}　${esc(l.name)}</span><span class="d" style="${l.act==='forgot'?'color:var(--bad)':l.act==='undo'?'color:var(--sub)':''}">${l.act==='forgot'?esc(l.label||'わすれた'):ACTN[l.act]}</span></li>`).join('')}</ul>`).join('')||'<p class="note" style="margin:0">まだありません</p>'}</div>`}
+ else if(tab==='tasks'){const tm=S.settings.mode==='task';body=(tm?'':'<p class="note" style="margin:0 0 12px">いまは「完了ポイント」タイプなので、タスクごとのポイントは使われません（マイナスボタンは使われます）。</p>')+Object.keys(CATN).map(c=>{const ts=S.tasks.filter(t=>t.cat===c);
+  return`<div class="panel"><h3>${CATN[c]}</h3>${ts.map(t=>`<div class="trow"><div class="i"><b>${esc(t.name)}</b><small>${daysTxt(t)}${tm?` ・ +${t.pts}pt`:''}${t.items.length?` ・ チェック${t.items.length}こ`:''}${t.forget?` ・ ${esc(t.forgetLabel)}−${t.forgetPts}`:''}</small></div><button class="sq" data-up="${t.id}" aria-label="上へ">↑</button><button class="sq" data-edit="${t.id}" aria-label="へんしゅう">✎</button></div>`).join('')||'<p class="note" style="margin:0">なし</p>'}</div>`}).join('')+`<button class="add" data-edit="">＋ タスクをふやす</button>`}
+ else{const s=S.settings;
+  body=`<div class="panel"><h3>ポイントのしくみ</h3><div class="radio"><label><input type="radio" name="mode" value="complete" ${s.mode==='complete'?'checked':''}>完了ポイント</label><label><input type="radio" name="mode" value="task" ${s.mode==='task'?'checked':''}>タスクごと</label></div>
+   <label>ポイントの説明（子どもの画面の「?」で出ます）<textarea id="sEx" rows="3" placeholder="例：1ポイントでゲーム5分！">${esc(s.explain)}</textarea></label>
+   <label>ポイントの有効期間（日）<input id="sExp" type="number" min="1" value="${s.expire}"></label></div>
+  <div class="panel"><h3>完了ポイントのルール</h3><p class="note" style="margin:0 0 4px">「完了ポイント」タイプのときに使います。時間は「この時間までに」です。</p>
+   ${RULES.map(d=>{const r=s.rules[d.id];return`<div class="rule"><label class="inl"><input type="checkbox" id="r_${d.id}_on" ${r.on?'checked':''}>${d.lab}</label><div class="rgrid">${d.tw?`<label>平日<input type="time" id="r_${d.id}_wd" value="${esc(r.wd)}"></label>`:''}${d.te?`<label>${d.id==='weekend'?'日曜':'土日'}<input type="time" id="r_${d.id}_we" value="${esc(r.we)}"></label>`:''}<label>ポイント<input type="number" min="0" id="r_${d.id}_p" value="${r.pts}"></label></div></div>`}).join('')}</div>
+  <div class="panel"><h3>タスクごとのルール</h3><p class="note" style="margin:0 0 4px">「タスクごと」タイプのときに使います。タスクのポイントは「タスク」タブで決めます。</p><label>ログインボーナス（朝・夕方それぞれ）<input id="sBonus" type="number" min="0" value="${s.bonus}"></label></div>
+  <div class="panel"><h3>時間と表示</h3><label>朝 → 夕方に切りかわる時間<input id="sSw" type="time" value="${esc(s.sw)}"></label><label>子どもの名前（ホームに表示）<input id="sName" value="${esc(s.name)}"></label></div>
+  <button class="pri" id="sSave" style="width:100%;min-height:52px;margin-bottom:20px">せっていをほぞん</button>
+  <div class="panel"><h3>パスワードをかえる</h3><label>あたらしいパスワード<input id="np1" type="password" autocomplete="new-password"></label><label>もう一度<input id="np2" type="password" autocomplete="new-password"></label><p class="err" id="per"></p><div class="mact"><button class="pri" id="pSave">かえる</button></div></div>
+  <div class="panel"><h3>きょうのチェックをリセット</h3><p class="note" style="margin:0 0 8px">今日のチェック・ログインと、それで増えたポイントを取り消します。</p><button class="danger" id="reset">リセットする</button></div>
+  <div class="panel"><h3>バックアップ</h3><p class="note" style="margin:0 0 8px">記録はこの端末のブラウザに保存されます。機種変更や念のための控えにどうぞ。</p><div class="mact" style="justify-content:flex-start"><button class="ghost" id="bCopy">データをコピー</button></div><label>データを貼りつけて読みこむ<textarea id="bIn" rows="3"></textarea></label><p class="err" id="ber"></p><button class="danger" id="bLoad">読みこむ（上書き）</button></div>`}
+ app.innerHTML=`<header class="bar"><button class="back" data-home>← とじる</button><h1>おうちの人のページ</h1></header><div class="tabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${v}</button>`).join('')}</div>${body}`;
+ if(tab==='set')bindSettings()}
+function bindSettings(){const $=id=>document.getElementById(id),num=(id,min,dflt)=>{const v=parseInt($(id).value);return isNaN(v)?dflt:Math.max(min,v)};
+ $('sSave').onclick=()=>{const s=S.settings;s.mode=document.querySelector('input[name=mode]:checked').value;s.explain=$('sEx').value;s.expire=num('sExp',1,7);s.bonus=num('sBonus',0,1);s.sw=$('sSw').value||'12:00';s.name=$('sName').value.trim();
+  RULES.forEach(d=>{const r=s.rules[d.id];r.on=$(`r_${d.id}_on`).checked;r.pts=num(`r_${d.id}_p`,0,1);if(d.tw)r.wd=$(`r_${d.id}_wd`).value||r.wd;if(d.te)r.we=$(`r_${d.id}_we`).value||r.we});
+  syncBonus();save();toast('ほぞんしました')};
+ $('pSave').onclick=async()=>{const a=$('np1').value;if(a.length<4){$('per').textContent='4文字以上にしてください';return}if(a!==$('np2').value){$('per').textContent='2つが一致しません';return}S.settings.pw=await hash(a);save();$('per').textContent='';$('np1').value=$('np2').value='';toast('パスワードをかえました')};
+ $('reset').onclick=()=>openModal('<h2>きょうのチェックをリセット？</h2><div class="mact"><button class="ghost" data-close>やめる</button><button class="danger" id="yes">リセット</button></div>',m=>{m.querySelector('#yes').onclick=()=>{const td=dkey(new Date());
+  Object.keys(S.prog).filter(k=>k.startsWith(td)).forEach(k=>delete S.prog[k]);Object.keys(S.logins).filter(k=>k.startsWith(td)).forEach(k=>delete S.logins[k]);
+  S.pts=S.pts.filter(p=>!p.k.startsWith(td));syncBonus();save();closeModal();toast('リセットしました')}});
+ $('bCopy').onclick=async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){$('bIn').value=txt;$('bIn').select();$('ber').textContent='自動コピーできないので、上の文字をすべて選んでコピーしてください'}};
+ $('bLoad').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!d.tasks||!d.settings)throw 0;localStorage.setItem(KEY,JSON.stringify(d));load();toast('読みこみました');render()}catch(e){$('ber').textContent='データの形がちがうようです'}}}
+function editTask(id){const t=id?S.tasks.find(x=>x.id===id):T('','evening',{days:WD.slice()});
+ const dopt=v=>[1,2,3,4,5,6,0].map(d=>`<option value="${d}" ${d===v?'selected':''}>${DAYK[d]}曜日</option>`).join('');
+ openModal(`<h2>${id?'タスクをへんしゅう':'タスクをふやす'}</h2>
+ <label>なまえ<input id="fN" value="${esc(t.name)}"></label>
+ <label>しゅるい<select id="fC">${Object.entries(CATN).map(([k,v])=>`<option value="${k}" ${t.cat===k?'selected':''}>${v}</option>`).join('')}</select></label>
+ <div id="wD"><p class="fl">やる曜日</p><div class="days">${[1,2,3,4,5,6,0].map(d=>`<label class="dchk"><input type="checkbox" value="${d}" ${t.days.includes(d)?'checked':''}><span>${DAYK[d]}</span></label>`).join('')}</div></div>
+ <div id="wL"><label>出てくる曜日<select id="fF">${dopt(t.fromDay)}</select></label><label>しめきりの曜日<select id="fU">${dopt(t.untilDay)}</select></label><label>しめきり<select id="fUS"><option value="morning" ${t.untilSlot==='morning'?'selected':''}>朝まで</option><option value="evening" ${t.untilSlot==='evening'?'selected':''}>夕方まで</option></select></label></div>
+ <label>おわったら もらえるポイント（タスクごとタイプのとき）<input id="fP" type="number" min="0" value="${t.pts}"></label>
+ <label>小さいチェックリスト（1行に1こ・なければ空）<textarea id="fI" rows="4">${esc(t.items.join('\n'))}</textarea></label>
+ <label class="inl"><input type="checkbox" id="fG" ${t.forget?'checked':''}>マイナスボタンをつける</label>
+ <label>ボタンの表示名（例：わすれた・筆箱わすれた）<input id="fGL" value="${esc(t.forgetLabel||'わすれた')}"></label>
+ <label>マイナスボタンで へるポイント<input id="fGP" type="number" min="0" value="${t.forgetPts}"></label>
+ <p class="err" id="fer"></p>
+ <div class="mact">${id?'<button class="danger" id="fDel">けす</button>':''}<button class="ghost" data-close>やめる</button><button class="pri" id="fS">ほぞん</button></div>`,m=>{
+  const q=s=>m.querySelector(s),sync=()=>{const dl=q('#fC').value==='deadline';q('#wD').hidden=dl;q('#wL').hidden=!dl};sync();q('#fC').onchange=sync;
+  q('#fS').onclick=()=>{const name=q('#fN').value.trim(),cat=q('#fC').value,days=[...m.querySelectorAll('#wD input:checked')].map(i=>+i.value);
+   if(!name){q('#fer').textContent='なまえを入れてください';return}if(cat!=='deadline'&&!days.length){q('#fer').textContent='曜日を1つ以上えらんでください';return}
+   Object.assign(t,{name,cat,days,fromDay:+q('#fF').value,untilDay:+q('#fU').value,untilSlot:q('#fUS').value,pts:Math.max(0,+q('#fP').value||0),items:q('#fI').value.split('\n').map(s=>s.trim()).filter(Boolean),forget:q('#fG').checked,forgetLabel:q('#fGL').value.trim()||'わすれた',forgetPts:Math.max(0,+q('#fGP').value||0)});
+   if(!id)S.tasks.push(t);save();closeModal();render()};
+  if(id)q('#fDel').onclick=()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save();closeModal();render();toast('けしました')}})}
+function moveUp(id){const ts=S.tasks,i=ts.findIndex(t=>t.id===id),c=ts[i].cat;for(let j=i-1;j>=0;j--)if(ts[j].cat===c){[ts[i],ts[j]]=[ts[j],ts[i]];break}save();render()}
+function adjust(sign){const a=Math.max(1,parseInt(document.getElementById('amt').value)||0),r=document.getElementById('why').value.trim()||(sign>0?'おうちの人から':'おうちの人がへらした');addPts(sign*a,r,'');save();render();toast(`${sign>0?'+':'−'}${a} ポイント`)}
+
+/* ---- イベント ---- */
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if('close' in d)return closeModal();
+ if(d.go)return openSlot(d.go);
+ if('home' in d){view={name:'home'};render();scrollTo(0,0);return}
+ if('parent' in d)return parentLogin();
+ if('help' in d)return showHelp();
+ if(d.item!==undefined){const e=findE(view.focus);if(!e)return;const p=S.prog[e.key]=S.prog[e.key]||{};p.items=p.items||{};p.items[d.item]=!p.items[d.item];save();render();return}
+ if('done' in d)return complete();
+ if('forgot' in d)return forgot();
+ if(d.row)return rowTap(d.row);
+ if(d.tab){view.tab=d.tab;render();return}
+ if(d.edit!==undefined)return editTask(d.edit);
+ if(d.up)return moveUp(d.up);
+ if(d.adj)return adjust(+d.adj)});
+modal.addEventListener('click',ev=>{if(ev.target===modal)closeModal()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!modal.hidden)closeModal()});
+function tick(){if(!modal.hidden||view.name==='parent')return;if(view.name==='slot'&&view.slot!==slotNow())view={name:'home'};if(syncBonus().length)save();render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+setInterval(tick,30000);
+load();if(syncBonus().length)save();render();
+}
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body></html>
